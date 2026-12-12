@@ -173,6 +173,7 @@ const num=v=>{v=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.index
 const store={get(k,d){try{const v=localStorage.getItem('orbit-calc-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('orbit-calc-'+k,JSON.stringify(v))}catch(e){}}};
 let S=Object.assign({cat:'glue',glue:{p:'bond',place:'floor',area:'',L:'',W:''},grout:{p:'perma',area:'',L:'',W:'',t:'',j:''},spacers:{area:'',L:'',W:'',gap:1.5,bag:100},boards:{mode:'area',area:'',type:'12',L:'',W:'',H:'',o:'',c:'12',w:'20',fl:'none'}},store.get('state',{}));
 let ORDER=store.get('order',[]);
+['type','c','w','fl'].forEach(k=>{if(S.boards&&S.boards[k]!=null)S.boards[k]=String(S.boards[k])});
 const save=()=>{store.set('state',S);store.set('order',ORDER)};
 
 const cats=document.getElementById('cats'),calc=document.getElementById('calc');
@@ -253,7 +254,7 @@ function compute(){
    const pcs=R6(A*rate*(1+WASTE)),bags=R6(pcs/s.bag),wedge=R6(pcs*0.4/100);
    r={big:bags,unit:'كيس',what:'سبيسر فراغ '+s.gap+' ملم — كيس '+s.bag+' حبة',rows:[['المساحة',fmt(A)+' م²'],['العدد لكل م²',fmt(rate)+' حبة'],['عدد السبيسرات مع الهدر',fmt(pcs)+' حبة'],['الخوابير (كيس 100 حبة)',wedge+' كيس']],tip:'الخوابير تُعاد، فتكفي تقريباً 40% من عدد السبيسرات.',
     item:{c:'spacers',k:'sp-'+s.gap+'-'+s.bag,gap:s.gap,bag:s.bag,pcs,n:'سبيسر فراغ '+s.gap+' ملم — كيس '+s.bag+' حبة',u:'كيس',d:fmt(A)+' م² · '+Math.max(L,W)+'×'+Math.min(L,W)}}}}
- if(c==='boards'){const by={};const add=(id,area)=>{if(id==='none'||!(area>0))return;const b=BOARDS.find(x=>x.id===id);by[id]=(by[id]||0)+R6(area*(1+WASTE)/b.a)};
+ if(c==='boards'){const by={};const add=(id,area)=>{id=String(id);if(id==='none'||!(area>0))return;const b=BOARDS.find(x=>x.id===id);if(!b)return;by[id]=(by[id]||0)+R6(area*(1+WASTE)/b.a)};
   if(s.mode==='area'){if(!(A>0))r=msg('اكتب المساحة بالمتر المربع');else add(s.type,A)}
   else{const H=num(s.H),O=num(s.o)||0;
    if(!(L>0&&W>0))r=msg('اكتب طول وعرض الغرفة بالمتر');
@@ -287,7 +288,7 @@ function drawOrder(){const L=lines(),el=document.getElementById('list'),acts=doc
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.c){S.cat=t.dataset.c;location.hash=S.cat;drawCats();drawCalc();return}
  if(t.dataset.tile){const[a,b]=t.dataset.tile.split('x');S[S.cat].L=a;S[S.cat].W=b;drawCalc();return}
- if(t.dataset.k&&t.dataset.v!==undefined){const v=t.dataset.v;S[S.cat][t.dataset.k]=isNaN(+v)?v:+v;drawCalc();return}
+ if(t.dataset.k&&t.dataset.v!==undefined){const v=t.dataset.v,k=t.dataset.k;S[S.cat][k]=(['gap','bag'].includes(k))?+v:v;drawCalc();return}
  if(t.id==='add'){addToOrder();return}
  if(t.dataset.rm){ORDER=ORDER.filter(i=>i.k!==t.dataset.rm);save();drawOrder();return}
  if(t.id==='send'){const tx=encodeURIComponent(document.getElementById('acts').dataset.txt);document.getElementById('brs').innerHTML=BRANCHES.map(b=>`<div class="br"><b>${esc(b.n)}</b><div class="ba"><a class="mp" href="${b.map}" target="_blank" rel="noopener">الموقع</a>${b.wa?`<a class="wa2" href="https://wa.me/${b.wa}?text=${tx}" target="_blank" rel="noopener">واتساب</a>`:'<span class="soon">الرقم قريباً</span>'}</div></div>`).join('');const pk=document.getElementById('pick');pk.hidden=false;pk.scrollIntoView({behavior:'smooth',block:'start'});return}

@@ -201,7 +201,7 @@ const VIEWS={
  ${tilePresets}${tileFields()}
  ${chips('gap',GAPS.map(g=>({v:g,n:g+' ملم'})),'الفراغ بين البلاط')}
  ${chips('bag',BAGS.map(b=>({v:b,n:'كيس '+b+' حبة'})),'حجم كيس السبيسر')}
- ${help('spacers','وين ينركّب السبيسر؟')}</div><div id="out"></div></div>`,
+ ${help('spacers','وين يُستخدم السبيسر؟')}</div><div id="out"></div></div>`,
  boards:()=>{const b=S.boards,opt=(k,none)=>`<div class="f"><select data-k="${k}" id="i-${k}">${none?`<option value="none"${b[k]==='none'?' selected':''}>بدون</option>`:''}${BOARDS.map(x=>`<option value="${x.id}"${b[k]===x.id?' selected':''}>${x.n}</option>`).join('')}</select></div>`;
  return `<h2>حاسبة ألواح المارموكس</h2><p class="sub">12 ملم: لوح 1.20×2.50 م (3 م²) — 2 إلى 5 سم: لوح 0.60×2.50 م (1.5 م²)</p>
  <div class="grid"><div>
